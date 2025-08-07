@@ -10,8 +10,10 @@ from movingwumpus import MovingWumpusModule
 world_size = 8
 k = 2
 pit_prob = 0.2
+current_agent_type = "Hybrid"
 os.environ['SDL_VIDEO_CENTERED'] = '1'
 def main():
+    global world_size, k, pit_prob, current_agent_type
     pygame.init()
     screen = pygame.display.set_mode((480, 360))
     pygame.display.set_caption("Wumpus World")
@@ -59,9 +61,11 @@ def main():
                     if ui.agent_type == "Hybrid":
                         agent = HybridAgent(world.grid_size)
                     else:
-                        agent = RandomAgent()
+                        agent = RandomAgent(world.grid_size)
+                    current_agent_type = ui.agent_type
                     ui._update(world, agent)
                     print(f"Switched to {ui.agent_type} agent.")
+
 
 
             elif game_over:
@@ -118,20 +122,29 @@ def main():
 
 
 def _initialize_game(seed):
+    global current_agent_type
     world = WumpusWorld(world_size, k, pit_prob, seed=seed)
-    agent = HybridAgent(world.grid_size)
+    if current_agent_type == "Hybrid":
+        agent = HybridAgent(world.grid_size)
+    else:
+        agent = RandomAgent(world.grid_size)
     ui = GUI(world, agent)
+    ui.agent_type = current_agent_type
     return world, agent, ui
+
 
 
 def _reset_game(seed, ui):
+    global current_agent_type
     world = WumpusWorld(world_size, k, pit_prob, seed=seed)
-    if ui.agent_type == "Hybrid":
+    if current_agent_type == "Hybrid":
         agent = HybridAgent(world.grid_size)
     else:
-        agent = RandomAgent()
+        agent = RandomAgent(world.grid_size)
     ui._update(world, agent)
+    ui.agent_type = current_agent_type
     return world, agent, ui
+
 
 def _execute_action(world, action):
     if action == "move_forward":

@@ -288,11 +288,10 @@ class GUI:
             lbl_rect = label.get_rect(center=rect.center)
             self.screen.blit(label, lbl_rect)
 
-
     def handle_button_click(self, mouse_pos):
         """
         Return a command string if a button was clicked:
-        'auto_mode', 'toggle_all', 'reset_game', or 'new_seed'.
+        'auto_mode', 'toggle_all', 'reset_game', 'new_seed', or 'switch_agent'.
         Otherwise, return None.
         """
         for btn in self.buttons:
@@ -313,9 +312,14 @@ class GUI:
                     return None
                 elif action == "switch_agent":
                     self.agent_type = "Random" if self.agent_type == "Hybrid" else "Hybrid"
-                    self.buttons = self._create_buttons()  # Cập nhật lại tên nút
+                    for btn in self.buttons:
+                        if btn["action"] == "switch_agent":
+                            btn["label"] = f"Agent: {self.agent_type}"
                     return "switch_agent"
-                return action
+                elif action == "reset_game":
+                    return "reset_game"
+                elif action == "new_seed":
+                    return "new_seed"
         return None
 
     def render(self):

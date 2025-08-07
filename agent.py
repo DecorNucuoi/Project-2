@@ -82,17 +82,20 @@ class HybridAgent:
         return self.planning.current_plan
 
 class RandomAgent:
-    def __init__(self):
+    def __init__(self, world_size: int = 8):
         """
         A simple random agent that acts without inference or planning.
         """
+        self.logic_inference = LogicInference(world_size)
+        self.planning = Planning(self.logic_inference)
+        self.world_size = world_size
         self.actions = ["move_forward", "turn_left", "turn_right", "grab", "shoot", "wait"]
 
     def update_knowledge(self, pos: Tuple[int, int], percepts: Dict, world) -> None:
         """
         Random agent does not use any percepts or update knowledge.
         """
-        pass
+        self.logic_inference.update_knowledge(pos, percepts, world)
 
     def plan_next_action(self, current_pos: Tuple[int, int], current_dir: str, world) -> str:
         """
@@ -100,43 +103,42 @@ class RandomAgent:
         """
         return random.choice(self.actions)
 
-    # Dummy properties to match HybridAgent interface
     @property
-    def safe_cells(self) -> Set[Tuple[int, int]]:
-        return set()
+    def safe_cells(self) -> set:
+        return self.logic_inference.safe_cells
 
     @property
-    def visited_cells(self) -> Set[Tuple[int, int]]:
-        return set()
+    def visited_cells(self) -> set:
+        return self.logic_inference.visited_cells
 
     @property
-    def unsafe_cells(self) -> Set[Tuple[int, int]]:
-        return set()
+    def unsafe_cells(self) -> set:
+        return self.logic_inference.unsafe_cells
 
     @property
-    def warning_cells(self) -> Set[Tuple[int, int]]:
-        return set()
+    def warning_cells(self) -> set:
+        return self.logic_inference.warning_cells
 
     @property
-    def pit_cells(self) -> Set[Tuple[int, int]]:
-        return set()
+    def pit_cells(self) -> set:
+        return self.logic_inference.pit_cells
 
     @property
-    def wumpus_cells(self) -> Set[Tuple[int, int]]:
-        return set()
+    def wumpus_cells(self) -> set:
+        return self.logic_inference.wumpus_cells
 
     @property
-    def breeze_cells(self) -> Set[Tuple[int, int]]:
-        return set()
+    def breeze_cells(self) -> set:
+        return self.logic_inference.breeze_cells
 
     @property
-    def stench_cells(self) -> Set[Tuple[int, int]]:
-        return set()
+    def stench_cells(self) -> set:
+        return self.logic_inference.stench_cells
 
     @property
     def knowledge_base(self) -> List[str]:
-        return ["Random agent - no knowledge base"]
+        return self.logic_inference.knowledge_base
 
     @property
     def current_plan(self) -> List[str]:
-        return []
+        return self.planning.current_plan
